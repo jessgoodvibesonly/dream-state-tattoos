@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useMemo, useState } from 'react';
+import { useState } from 'react';
 
 const navItems = [
   ['Home', 'home'], ['Experience', 'experience'], ['Portfolio', 'portfolio'], ['About', 'about'], ['FAQ', 'faq'], ['Book', 'book']
@@ -20,53 +20,19 @@ const faqs = [
   ['Do you create custom spiritual symbols?', 'Yes. Dream State Tattoos can create personalized spiritual, botanical, symbolic, and freehand-inspired designs while keeping the final artwork suitable for a small tattoo.'],
   ['Where is Dream State Tattoos located?', 'Dream State Tattoos is based in Prince Edward Island, Canada. Exact appointment details are provided after a booking is approved.'],
   ['How do I prepare for my appointment?', 'Personalized preparation and aftercare information will be provided directly once your booking is approved. Please share questions or relevant concerns in your request.'],
-  ['What happens after I submit a booking request?', 'Your request opens a prepared email with your details. Once sent, your idea, placement, approximate size, eligibility, and availability can be reviewed directly before any appointment is confirmed.']
+  ['What happens after I submit a booking request?', 'Your request opens a secure booking request form in a new tab. Every request is personally reviewed before an appointment is confirmed.']
 ] as const;
-
-const initialForm = { name: '', email: '', phone: '', date: '', idea: '', placement: '', size: '', firstTattoo: '', notes: '', consent: false };
-
-type FormState = typeof initialForm;
 
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [form, setForm] = useState<FormState>(initialForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const bookingEmail = process.env.NEXT_PUBLIC_BOOKING_EMAIL || '';
-
-  const emailHref = useMemo(() => {
-    const subject = encodeURIComponent('Dream State Tattoos booking request');
-    const body = encodeURIComponent(`Dream State Tattoos Booking Request\n\nFull name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nPreferred appointment date: ${form.date}\nTattoo idea: ${form.idea}\nPreferred placement: ${form.placement}\nApproximate size: ${form.size}\nIs this your first tattoo?: ${form.firstTattoo}\nAdditional notes: ${form.notes || 'None provided'}\n\nI understand this is a booking request and not an automatic appointment confirmation.`);
-    return `mailto:${bookingEmail}?subject=${subject}&body=${body}`;
-  }, [bookingEmail, form]);
 
   function scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setMenuOpen(false);
   }
 
-  function validate() {
-    const next: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) next.name = 'Please enter your full name.';
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Please enter a valid email address.';
-    if (!form.phone.trim()) next.phone = 'Please enter a phone number.';
-    if (!form.date) next.date = 'Please choose a preferred date.';
-    if (!form.idea.trim()) next.idea = 'Please describe your tattoo idea.';
-    if (!form.placement.trim()) next.placement = 'Please share your preferred placement.';
-    if (!form.size.trim()) next.size = 'Please share an approximate size.';
-    if (!form.firstTattoo) next.firstTattoo = 'Please select an option.';
-    if (!form.consent) next.consent = 'Please confirm you understand this is a request.';
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  }
-
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (validate()) window.location.href = emailHref;
-  }
-
-  const field = (key: keyof FormState, value: string | boolean) => setForm((prev) => ({ ...prev, [key]: value }));
 
   return <>
     <header className="site-header">
@@ -98,9 +64,7 @@ export default function Home() {
 
       <section id="faq" className="section soft"><div className="container narrow"><p className="eyebrow">Questions</p><h2>FAQ</h2><div className="accordion">{faqs.map(([q,a], i)=><div className="faq-item" key={q}><button aria-expanded={openFaq===i} onClick={()=>setOpenFaq(openFaq===i?null:i)}>{q}<span>{openFaq===i?'−':'+'}</span></button>{openFaq===i && <p>{a}</p>}</div>)}</div></div></section>
 
-      <section id="book" className="section booking"><div className="container narrow"><p className="eyebrow">Booking Request</p><h2>Begin Your Dream State Experience</h2><form className="booking-form" onSubmit={submit} noValidate>{[
-        ['name','Full name','text'], ['email','Email','email'], ['phone','Phone number','tel'], ['date','Preferred appointment date','date'], ['placement','Preferred placement','text'], ['size','Approximate size','text']
-      ].map(([key,label,type]) => <label key={key}>{label}<input type={type} value={form[key as keyof FormState] as string} onChange={(e)=>field(key as keyof FormState, e.target.value)} aria-invalid={!!errors[key as keyof FormState]} />{errors[key as keyof FormState] && <small className="error">{errors[key as keyof FormState]}</small>}</label>)}<label className="full">Tattoo idea<textarea value={form.idea} onChange={(e)=>field('idea', e.target.value)} />{errors.idea && <small className="error">{errors.idea}</small>}</label><label>Is this your first tattoo?<select value={form.firstTattoo} onChange={(e)=>field('firstTattoo', e.target.value)}><option value="">Select an option</option><option>Yes</option><option>No</option></select>{errors.firstTattoo && <small className="error">{errors.firstTattoo}</small>}</label><label className="full">Additional notes<textarea value={form.notes} onChange={(e)=>field('notes', e.target.value)} /></label><label className="consent full"><input type="checkbox" checked={form.consent} onChange={(e)=>field('consent', e.target.checked)} />I understand this is a booking request and not an automatic appointment confirmation.</label>{errors.consent && <small className="error full">{errors.consent}</small>}<button className="button primary full" type="submit">Send Booking Request</button><p className="form-note full">Submitting this form does not guarantee an appointment. Tattoo suitability, placement, size, age requirements, availability, and other details must be confirmed directly. {bookingEmail ? 'Your email app will open with a prepared request.' : 'To connect this form, set NEXT_PUBLIC_BOOKING_EMAIL in the deployment environment.'}</p></form></div></section>
+      <section id="book" className="section booking"><div className="container narrow"><div className="booking-card"><p className="eyebrow">Booking Request</p><h2>Begin Your Dream State Experience</h2><p className="intro">Complete the booking request form below. Every request is personally reviewed before an appointment is confirmed.</p><div className="actions"><a className="button primary" href="https://forms.gle/8Czrgzfu1ifVXDSN9" target="_blank" rel="noopener noreferrer">Complete Booking Request</a></div></div></div></section>
     </main>
     <footer><div><strong>DREAM STATE TATTOOS</strong><p>Meaningful ink for the symbols your soul remembers.</p><p>Prince Edward Island, Canada</p></div><nav>{navItems.map(([l,id])=><button key={id} onClick={()=>scrollTo(id)}>{l}</button>)}</nav><small>© {new Date().getFullYear()} Dream State Tattoos. All rights reserved.</small></footer>
   </>;
