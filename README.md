@@ -10,7 +10,7 @@ A modern, luminous single-page website for Dream State Tattoos, built with Next.
 - Portfolio gallery with existing tattoo images
 - Artist/about section using `jess-peace.png`
 - Accessible FAQ accordion
-- Validated booking request form that opens a prepared email via `mailto:`
+- Elegant booking call-to-action linking to the official Google Form
 - Reduced-motion support and semantic, deployment-ready markup
 
 ## Local Development
@@ -29,20 +29,9 @@ npm run build
 npm run start
 ```
 
-## Booking Email Configuration
-
-The booking form intentionally does not invent a booking service or contact address. To make the mailto request target a real inbox, set this environment variable in Vercel or your local `.env.local` file:
-
-```bash
-NEXT_PUBLIC_BOOKING_EMAIL=booking@example.com
-```
-
-If the variable is omitted, the form still validates and opens a prepared email without a recipient, while the page displays a clear configuration note.
-
 ## Deploying to Vercel
 
 1. Push this repository to GitHub, GitLab, or Bitbucket.
 2. Import the project in Vercel.
 3. Use the default Next.js framework settings.
-4. Add `NEXT_PUBLIC_BOOKING_EMAIL` if a booking recipient is available.
-5. Deploy.
+4. Deploy.
